@@ -2,11 +2,12 @@
   "date": "2026-11-22",
   "since": "2026-11-12",
   "until": "2026-11-22",
-  "editorial_zh": "本期窗口为 2026-11-12 至 2026-11-22：自上次成功的 2026-11-15 向前重叠三天，共返回 30 条候选。Europe PMC 三路检索全部完整返回、无截断；arXiv 已连续第三周失败（本次为读取超时），因此本周仍无 arXiv 新预印本进入候选，这是采集故障而非确实没有新预印本。候选绝大多数是肿瘤、免疫与肠道代谢的普通生物应用，只有三篇直接相关。本周首选 HyperGenie：它把代谢网络表示为有向超图（代谢物为节点、反应为超边），直接在野生型通量特征上预测基因必需性，绕开 FBA 敲除后最大化生长的假设，较依赖目标函数的方法 PR-AUC 提升约 13%，并能用 20% 到 40% 的数据保持 90% 以上 PR-AUC。更值得注意的是验证方式：作者用模型预测与文献的冲突去找候选基因，生长曲线证实 panB、bioF、bioH 三个位点在不补充的极限培养基中完全停止生长，PCR 复核了其中两个敲除，说明 iML1515 参考数据集把这三个位点都错标为非必需。这提示参考重建的必需性标注本身可能是 AI 模型评价里的误差来源。另有一篇捻转血矛线虫的转录组约束基因组尺度模型 HaeconGEM，但其通量结论来自采样而非实测，作者明确表示未验证药物靶点。NADH 荧光寿命那篇因出版商页面与 Europe PMC 接口均不可用，本期只依据摘要，已降级到观察区，其方法学意义留待拿到全文后再评。",
-  "editorial_en": "This issue covers 2026-11-12 to 2026-11-22: three days of overlap from the last successful run on 2026-11-15, returning 30 candidates. All three Europe PMC queries returned complete results without truncation, while arXiv failed for a third consecutive week (this time a read timeout), so again no new arXiv preprints entered the candidates; this is a retrieval failure, not evidence that no new preprints exist. The candidates are overwhelmingly ordinary biological applications in tumour, immune and gut metabolism, and only three are directly relevant. The pick of the week is HyperGenie, which represents the metabolic network as a directed hypergraph (metabolites as nodes, reactions as hyperedges) and predicts gene essentiality directly from wild-type flux features, bypassing the FBA assumption that knockout strains maximise growth. It improves PR-AUC by about 13% over objective-dependent methods and holds above 90% PR-AUC with only 20% to 40% of the training data. More notable is the validation: the authors used conflicts between model predictions and the literature to prioritise genes, growth curves confirmed that panB, bioF and bioH show complete growth arrest in unsupplemented minimal medium, and PCR verified two of the deletions, showing that the iML1515 reference dataset misannotated all three loci as non-essential. This implies that essentiality annotations in reference reconstructions can themselves be a source of error in evaluating AI models. A second paper presents HaeconGEM, a transcriptome-constrained genome-scale model of Haemonchus contortus, but its flux conclusions come from sampling rather than measurements and the authors state that no drug targets were validated. The NADH fluorescence lifetime paper is assessed from its abstract only, because both the publisher page and the Europe PMC endpoint were unavailable, and is downgraded to the watch list until full text is obtained.",
+  "editorial_zh": "本期窗口为 2026-11-12 至 2026-11-22：自上次成功的 2026-11-15 向前重叠三天，共返回 30 条候选（补采后本期候选共 32 条）。Europe PMC 三路检索全部完整返回、无截断；arXiv 官方接口在首次采集时读取超时（已连续第三周失败），因此 2026-11-22 首发时没有 arXiv 新预印本进入候选，这是采集故障而非确实没有新预印本。采集程序修复后于 2026-11-23 补采该窗口，取回 2 篇 arXiv 预印本：其中扈氏镰刀菌（Fusarium venenatum）A3/5 的基因组尺度模型 iJL1143 与 AIVM 直接相关——从黑曲霉模型迁移，按同源性、热力学方向与文献规则策展，用 4 次富氧分批发酵（葡萄糖、果糖）验证，在顺序糖摄取且不拟合参数时把最终生物量平均偏差从草稿模型的 20% 降到 6%，但只比较生物量、没有通量实测，已补录为观察区；另一篇随机反应网络变分理论相关度较弱，仅保留为候选。候选绝大多数是肿瘤、免疫与肠道代谢的普通生物应用，补录后直接相关的共四篇。本周首选 HyperGenie：它把代谢网络表示为有向超图（代谢物为节点、反应为超边），直接在野生型通量特征上预测基因必需性，绕开 FBA 敲除后最大化生长的假设，较依赖目标函数的方法 PR-AUC 提升约 13%，并能用 20% 到 40% 的数据保持 90% 以上 PR-AUC。更值得注意的是验证方式：作者用模型预测与文献的冲突去找候选基因，生长曲线证实 panB、bioF、bioH 三个位点在不补充的极限培养基中完全停止生长，PCR 复核了其中两个敲除，说明 iML1515 参考数据集把这三个位点都错标为非必需。这提示参考重建的必需性标注本身可能是 AI 模型评价里的误差来源。另有一篇捻转血矛线虫的转录组约束基因组尺度模型 HaeconGEM，但其通量结论来自采样而非实测，作者明确表示未验证药物靶点。NADH 荧光寿命那篇因出版商页面与 Europe PMC 接口均不可用，本期只依据摘要，已降级到观察区，其方法学意义留待拿到全文后再评。",
+  "editorial_en": "This issue covers 2026-11-12 to 2026-11-22: three days of overlap from the last successful run on 2026-11-15, returning 30 candidates (32 after the backfill). All three Europe PMC queries returned complete results without truncation, while the official arXiv endpoint timed out on first collection (a third consecutive weekly failure), so no arXiv preprints entered the candidates when this issue was first published; that was a retrieval failure, not evidence that no new preprints existed. After the collector was fixed, the window was re-queried on 2026-11-23 and two arXiv preprints were recovered. One is directly relevant to AIVM: iJL1143, a genome-scale model of the mycoprotein fungus Fusarium venenatum A3/5, transferred from an Aspergillus niger model and curated with homology, thermodynamic-directionality and literature rules, then validated in four oxygen-enriched batch fermentations on glucose and fructose; with sequential sugar uptake and no fitted parameters, mean final-biomass discrepancy fell from 20% for the Draft model to 6%, but the validation compares biomass only and includes no flux measurements, so it is recorded on the watch list. The other preprint, on a variational theory of stochastic reaction networks, is less relevant and remains a candidate only. The candidates are still overwhelmingly ordinary biological applications in tumour, immune and gut metabolism; with the backfill, four are directly relevant. The pick of the week is HyperGenie, which represents the metabolic network as a directed hypergraph (metabolites as nodes, reactions as hyperedges) and predicts gene essentiality directly from wild-type flux features, bypassing the FBA assumption that knockout strains maximise growth. It improves PR-AUC by about 13% over objective-dependent methods and holds above 90% PR-AUC with only 20% to 40% of the training data. More notable is the validation: the authors used conflicts between model predictions and the literature to prioritise genes, growth curves confirmed that panB, bioF and bioH show complete growth arrest in unsupplemented minimal medium, and PCR verified two of the deletions, showing that the iML1515 reference dataset misannotated all three loci as non-essential. This implies that essentiality annotations in reference reconstructions can themselves be a source of error in evaluating AI models. A second paper presents HaeconGEM, a transcriptome-constrained genome-scale model of Haemonchus contortus, but its flux conclusions come from sampling rather than measurements and the authors state that no drug targets were validated. The NADH fluorescence lifetime paper is assessed from its abstract only, because both the publisher page and the Europe PMC endpoint were unavailable, and is downgraded to the watch list until full text is obtained.",
   "paper_ids": [
     "doi:10.64898/2026.11.15.766798",
     "doi:10.34133/csbj.0262",
+    "arxiv:2611.21775",
     "doi:10.1038/s42003-026-11344-z"
   ],
   "snapshots": [
@@ -97,6 +98,47 @@
       "essential": false
     },
     {
+      "arxiv_id": "2611.21775",
+      "version": "2611.21775v1",
+      "title": "Rule-based curation and validation in batch fermentation of a genome-scale metabolic model of the mycoprotein fungus Fusarium venenatum A3/5",
+      "date": "2026-11-16",
+      "updated": "2026-11-16",
+      "year": 2026,
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2611.21775v1",
+      "source": "arXiv",
+      "kind": "preprint",
+      "authors": "Jaewook Lee, Thomas Vinestock, Miao Guo",
+      "id": "arxiv:2611.21775",
+      "category": "gem",
+      "status": "watch",
+      "summary_zh": "作者为丝状真菌 Fusarium venenatum A3/5 构建了基因组尺度模型 iJL1143：从黑曲霉模型迁移，按同源性、热力学方向与文献规则逐项策展，并在 4 次富氧分批发酵（葡萄糖与果糖）中与未策展草稿模型对比。修正热力学方向与线粒体 GTP/GDP 载体方向后，草稿模型的最高 ATP 产率回到理论范围；在顺序糖摄取且不拟合参数的条件下，最终生物量平均偏差从 20% 降至 6%，再加入拟合的滞后时间后，生物量时间程误差从 4.88 降至 0.42 g/L。验证只比较生物量，没有代谢物或通量实测。",
+      "why_read": "这篇论文给出把模板模型迁移到新物种的可复用流程：先用同源性与热力学规则修正反应方向和转运方向，再用发酵批次的时间程生物量做外部验证。对判断 GEM 的可信度来自哪一步策展、以及自动或学习型重建结果应当如何验收，是一个具体的对照案例。",
+      "limitation": "验证只有生物量与时间程，没有代谢物、同位素或通量测量，因此无法判断模型内部的通量分配是否正确；4 个批次都限于富氧条件与葡萄糖/果糖，其他碳源与放大条件的预测能力未检验；模型仍继承黑曲霉模板的反应与基因关联，同源性规则也可能系统漏掉该真菌特有的代谢。",
+      "new_question": "当新物种的 GEM 只能靠近缘模板迁移时，哪些策展规则真正改变预测、哪些只是数值修饰？能否用发酵时间程这类常规过程数据，作为模型策展的外部验收标准？",
+      "scores": {
+        "question": 14,
+        "decision": 11,
+        "information": 8,
+        "evaluation": 11,
+        "evidence": 10,
+        "nontriviality": 3
+      },
+      "innovation_score": 57,
+      "evidence_level": "abstract",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2611.21775"
+      ],
+      "summary_en": "Lee et al. build iJL1143, a genome-scale metabolic model of the mycoprotein fungus Fusarium venenatum A3/5, starting from an Aspergillus niger model and curating it with rules based on homology, thermodynamic directionality and the literature. Compared with the uncurated Draft model in four oxygen-enriched batch fermentations on glucose and fructose, the curation brings the Draft model's maximum ATP yield back within the theoretical range; with sequential sugar uptake and no fitted parameters, mean final-biomass discrepancy falls from 20% to 6%, and adding a fitted lag time reduces the biomass time-course error from 4.88 to 0.42 g/L. Validation covers biomass only, with no metabolite or flux measurements.",
+      "why_read_en": "A reusable workflow for transferring a template GEM to a new species: correct reaction and transporter directions with homology and thermodynamic rules, then validate against fermentation time-course biomass. It is a concrete reference case for judging which curation step carries GEM credibility and for how automated or learned reconstructions should be accepted.",
+      "limitation_en": "Validation is limited to biomass and time courses: no metabolite, isotope or flux measurements were made, so internal flux distributions remain unchecked. All four batches are oxygen-enriched with glucose or fructose, leaving other carbon sources and scale-up untested, and the model still inherits Aspergillus niger template reactions and gene associations, while homology-based rules may systematically miss fungus-specific metabolism.",
+      "method_en": "Rule-based genome-scale model curation with batch-fermentation validation",
+      "verified_on": "2026-11-22",
+      "added_on": "2026-11-22",
+      "updated_on": "2026-11-22",
+      "essential": false
+    },
+    {
       "doi": "10.1038/s42003-026-11344-z",
       "pmid": "43020826",
       "title": "Interpreting NADH fluorescence lifetime across timescales.",
@@ -165,9 +207,22 @@
       "source": "arXiv",
       "ok": false,
       "error": "The read operation timed out"
+    },
+    {
+      "source": "arXiv · 2026-11-23 补采",
+      "ok": true,
+      "returned": 2,
+      "total_hits": 2,
+      "truncated": false,
+      "note": "首采时官方接口读取超时；此为 2026-11-23 用修复后的采集程序补采该窗口"
     }
   ],
-  "candidate_count": 30,
-  "decision_hash": "21b668f08f3f3934413518cf85f5412d103e699fe8a4da89f3c8c61e628eadea",
-  "amendments": []
+  "candidate_count": 32,
+  "decision_hash": "c8928f6c7e751eb167133cc94ba140bf88720c0cca83bb845031067a63ff8f11",
+  "amendments": [
+    {
+      "previous_decision_hash": "21b668f08f3f3934413518cf85f5412d103e699fe8a4da89f3c8c61e628eadea",
+      "revised_on": "2026-11-23"
+    }
+  ]
 }
