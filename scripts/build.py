@@ -63,7 +63,13 @@ def build():
                          '核查链接：'+ ' · '.join(f'[来源 {n+1}]({url})' for n,url in enumerate(p['evidence_urls'])),'']
         text += ['## 检索来源','']
         for source in issue['sources']:
-            text += [f'- {source["source"]}：'+(f'成功，返回 {source["returned"]} 条，命中 {source["total_hits"]} 条'+('（受返回上限影响）' if source.get('truncated') else '') if source['ok'] else '失败，'+source['error'])+'。']
+            if source['ok']:
+                line = (f'- {source["source"]}：成功，返回 {source["returned"]} 条，命中 {source["total_hits"]} 条'
+                        + ('（受返回上限影响）' if source.get('truncated') else '')
+                        + (f'；{source["note"]}' if source.get('note') else ''))
+            else:
+                line = f'- {source["source"]}：失败，{source["error"]}'
+            text += [line + '。']
         text += ['','[返回文献库](../README.md) · [打开看板](https://zhang-lecheng.github.io/awesome-aivm-papers/)','']
         (ROOT/'weekly'/f'{issue["date"]}.md').write_text('\n'.join(text))
 

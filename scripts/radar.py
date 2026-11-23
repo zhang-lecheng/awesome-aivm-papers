@@ -11,6 +11,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -20,6 +22,18 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / '.runtime'
 REPO = 'zhang-lecheng/awesome-aivm-papers'
+USER_AGENT = 'awesome-aivm-papers/1.0 (+https://github.com/zhang-lecheng/awesome-aivm-papers; mailto:zhang-lecheng@users.noreply.github.com)'
+ARXIV_URL = 'https://export.arxiv.org/api/query'
+ARXIV_TERMS = '(all:"metabolic flux" OR all:"enzyme kinetics" OR all:"genome-scale metabolic" OR all:"metabolic pathway reconstruction")'
+# arXiv API 在共享出口 IP 上经常返回 429 或直接读超时，因此按不同出口轮换重试。
+# direct = 绕过本机 http(s)_proxy 环境变量直连；proxy = 使用环境里的代理（mihomo 出口）。
+ARXIV_ROUTES = ('direct', 'proxy', 'direct', 'proxy', 'direct')
+ARXIV_RETRY_DELAYS = (5, 15, 30, 45)
+ARXIV_TIMEOUT = 30
+# OpenAlex 索引了 arXiv 预印本，作为官方 API 全部重试失败后的兜底来源。
+OPENALEX_URL = 'https://api.openalex.org/works'
+OPENALEX_ARXIV_SOURCE = 'S4306400194'
+OPENALEX_TERMS = '"metabolic flux"|"enzyme kinetics"|"genome-scale metabolic"|"metabolic pathway reconstruction"'
 CATEGORIES = {
     'perspectives': '前瞻与综述', 'foundations': 'FBA 与约束建模',
     'gem': 'GEM 与模型重建', 'enzyme': '酶约束与动力学',
@@ -57,10 +71,15 @@ def identity(p):
         return 'pmid:' + p['pmid']
     raise ValueError('Every record needs a DOI, arXiv, PMC or PubMed identifier')
 
+def http_get(url, timeout=40, direct=False):
+    """Fetch raw bytes. direct=True bypasses the env proxy, so a throttled proxy exit can be retried from the home route."""
+    handlers = [urllib.request.ProxyHandler({})] if direct else []
+    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+    with urllib.request.build_opener(*handlers).open(req, timeout=timeout) as r:
+        return r.read()
+
 def fetch_json(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'Awesome-AIVM-Papers/1.0 (public literature index)'})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.load(r)
+    return json.loads(http_get(url).decode('utf-8'))
 
 def epmc(query):
     url = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + urllib.parse.urlencode({
@@ -84,14 +103,32 @@ def epmc(query):
         records.append(record)
     return records, int(payload.get('hitCount', len(records)))
 
+def arxiv_url(since, until):
+    query = ARXIV_TERMS + f' AND lastUpdatedDate:[{since.replace("-", "")}0000 TO {until.replace("-", "")}2359]'
+    return ARXIV_URL + '?' + urllib.parse.urlencode({
+        'search_query': query, 'max_results': 35, 'sortBy': 'lastUpdatedDate', 'sortOrder': 'descending'})
+
 def arxiv(since, until):
     # lastUpdatedDate includes revised preprints. The canonical ID omits version suffixes.
-    terms = '(all:"metabolic flux" OR all:"enzyme kinetics" OR all:"genome-scale metabolic" OR all:"metabolic pathway reconstruction")'
-    query = terms + f' AND lastUpdatedDate:[{since.replace("-", "")}0000 TO {until.replace("-", "")}2359]'
-    url = 'https://export.arxiv.org/api/query?' + urllib.parse.urlencode({'search_query': query, 'max_results': 35, 'sortBy': 'lastUpdatedDate', 'sortOrder': 'descending'})
-    req = urllib.request.Request(url, headers={'User-Agent': 'Awesome-AIVM-Papers/1.0'})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        xml = ET.fromstring(r.read())
+    url = arxiv_url(since, until)
+    failures = []
+    for attempt, route in enumerate(ARXIV_ROUTES):
+        if attempt:
+            time.sleep(ARXIV_RETRY_DELAYS[min(attempt - 1, len(ARXIV_RETRY_DELAYS) - 1)])
+        try:
+            xml = ET.fromstring(http_get(url, timeout=ARXIV_TIMEOUT, direct=(route == 'direct')))
+            break
+        except urllib.error.HTTPError as exc:
+            failures.append(f'{route} HTTP {exc.code}')
+            wait = str(((exc.headers or {}).get('Retry-After') if exc.headers else '') or '').strip()
+            if wait.isdigit() and int(wait) <= 60:
+                time.sleep(int(wait))
+            if exc.code in (400, 422):
+                raise RuntimeError('arXiv 查询被拒绝，不再重试（' + '；'.join(failures) + '）') from exc
+        except Exception as exc:
+            failures.append(f'{route} {type(exc).__name__}: {str(exc)[:80]}')
+    else:
+        raise RuntimeError(f'arXiv API 连续 {len(failures)} 次尝试失败（' + '；'.join(failures) + '），未取到官方接口数据')
     ns = {'a': 'http://www.w3.org/2005/Atom'}
     records = []
     for e in xml.findall('a:entry', ns):
@@ -104,6 +141,41 @@ def arxiv(since, until):
         p['id'] = identity(p)
         records.append(p)
     return records, len(records)
+
+def _openalex_abstract(inverted):
+    if not isinstance(inverted, dict) or not inverted:
+        return ''
+    positions = {}
+    for word, slots in inverted.items():
+        for slot in slots or []:
+            positions[slot] = word
+    return plain(' '.join(positions[i] for i in sorted(positions)))
+
+def openalex_arxiv(since, until):
+    """Fallback when the official arXiv API is unavailable: arXiv preprints indexed by OpenAlex (new submissions only)."""
+    filters = (f'from_publication_date:{since},to_publication_date:{until},'
+               f'primary_location.source.id:{OPENALEX_ARXIV_SOURCE},title_and_abstract.search:{OPENALEX_TERMS}')
+    url = OPENALEX_URL + '?' + urllib.parse.urlencode({
+        'filter': filters, 'per-page': 50, 'sort': 'publication_date:desc',
+        'mailto': 'zhang-lecheng@users.noreply.github.com'})
+    payload = json.loads(http_get(url).decode('utf-8'))
+    records = []
+    for w in payload.get('results', []):
+        # OpenAlex records arXiv preprints with a DataCite DOI whose suffix is the canonical arXiv ID.
+        m = re.search(r'10\.48550/arxiv\.(\d{4}\.\d{4,5})', str(w.get('doi') or ''), re.I)
+        if not m:
+            continue
+        aid = m.group(1)
+        date = str(w.get('publication_date') or '')
+        authors = [(a.get('author') or {}).get('display_name', '') for a in w.get('authorships', [])]
+        p = {'arxiv_id': aid, 'title': plain(w.get('title')),
+             'abstract': _openalex_abstract(w.get('abstract_inverted_index')),
+             'date': date, 'updated': date, 'year': int(date[:4] or 0), 'venue': 'arXiv',
+             'url': f'https://arxiv.org/abs/{aid}', 'source': 'arXiv · OpenAlex 回退', 'metadata_url': url,
+             'kind': 'preprint', 'authors': ', '.join(name for name in authors if name)}
+        p['id'] = identity(p)
+        records.append(p)
+    return records, int(payload.get('meta', {}).get('count', len(records)))
 
 def collect(args):
     RUNTIME.mkdir(exist_ok=True)
@@ -125,12 +197,24 @@ def collect(args):
             name = futures[future]
             try:
                 records, total = future.result()
-                sources.append({'source': name, 'ok': True, 'returned': len(records), 'total_hits': total, 'truncated': total > len(records)})
-                for p in records:
-                    p['id'] = identity(p)
-                    candidates[p['id']] = p
             except Exception as e:
-                sources.append({'source': name, 'ok': False, 'error': str(e)})
+                sources.append({'source': name, 'ok': False, 'error': str(e) or type(e).__name__})
+                if name != 'arXiv':
+                    continue
+                # The official arXiv API has no quota we control, so a second index keeps preprints flowing.
+                try:
+                    records, total = openalex_arxiv(since, args.date)
+                except Exception as fallback_error:
+                    sources.append({'source': 'arXiv · OpenAlex 回退', 'ok': False, 'error': str(fallback_error) or type(fallback_error).__name__})
+                    continue
+                sources.append({'source': 'arXiv · OpenAlex 回退', 'ok': True, 'returned': len(records),
+                                'total_hits': total, 'truncated': total > len(records),
+                                'note': '官方 arXiv API 不可用，改用 OpenAlex 检索 arXiv 来源；仅覆盖新提交，不含修订版检索'})
+            else:
+                sources.append({'source': name, 'ok': True, 'returned': len(records), 'total_hits': total, 'truncated': total > len(records)})
+            for p in records:
+                p['id'] = identity(p)
+                candidates[p['id']] = p
     if not any(s['ok'] for s in sources):
         raise RuntimeError('All literature sources failed; do not publish a no-news issue')
     known = {p['id']: p for p in read(ROOT / 'data/papers.json', [])}
