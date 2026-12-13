@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-13",
+  "since": "2026-12-03",
+  "until": "2026-12-13",
+  "editorial_zh": "本期窗口为 2026-12-03 至 2026-12-13：自上次成功的 2026-12-06 向前重叠三天，共返回 48 条候选。arXiv 采集正常并返回 2 条，均已取到 HTML 全文；Europe PMC 第 1 路完整返回，第 2、3 路触及每查询 30 条上限（各命中 35 条），属常规上限，可能遗漏少量条目。本期最值得注意的是两篇 arXiv 工作都落在计算几何与约束式建模的接口上，且都是方法层面的实质推进而非应用。Billiard Shake-and-Bake 换掉了边界采样中单弦移动的马尔可夫链，用随机次反射的台球轨迹替代，作者证明其可逆且收敛，在 16 个基因组尺度模型上全部于 40 秒内达标，而改进后的 Shake-and-Bake 一小时内只有 9 个达到，速度提升 9.5 至 459 倍，并首次采样了 Recon1、Recon2 与 Recon3D 的边界（最高 4861 维）。这一点对虚拟代谢直接有用：约束多面体的边界正是至少一个反应处于上下限的通量状态，此前大规模人类重建的这类状态无法均匀采样，因此相关分析只能靠有偏近似。另一篇 GRGreP 用 Tseitin 变换把基因—蛋白—反应逻辑改写为逻辑约束，先剔除冗余干预，再按对生长偶联的贡献排序做贪心剪枝，从而同时压缩基因敲除与基因添加策略，弥补了此前只能压缩敲除的空白。两篇都未做实验验证，也都在结论中自陈局限，本期将前者列为 featured，后者列为观察区。",
+  "editorial_en": "This issue covers 2026-12-03 to 2026-12-13: three days of overlap from the last successful run on 2026-12-06, returning 48 candidates. arXiv collection worked and returned two items, both of which were retrieved as full HTML text. Europe PMC query 1 returned complete results, while queries 2 and 3 hit the per-query cap of 30 (35 hits each), a routine cap that may omit a few entries. What stands out this week is that both arXiv papers sit at the interface of computational geometry and constraint-based modelling and both are substantive methodological advances rather than applications. Billiard Shake-and-Bake replaces the single-chord Markov chain used for boundary sampling with a billiard trajectory that reflects a random number of times; the authors prove it is reversible and convergent, and on 16 genome-scale models it reaches the diagnostic target in under 40 seconds on every one, whereas their improved Shake-and-Bake reaches it on only 9 of 16 within an hour, amounting to 9.5 to 459-fold speed-ups, and it samples the boundaries of Recon1, Recon2 and Recon3D (up to 4861 dimensions) for the first time. This is directly useful for virtual metabolism: the boundary of the constraint polytope is exactly the set of flux states in which at least one reaction operates at a bound, and such states of large human reconstructions could not previously be sampled uniformly, so analyses of them relied on biased approximations. The other paper, GRGreP, rewrites gene-protein-reaction logic into logical constraints via Tseitin transformation, removes redundant interventions, then orders genes by their contribution to growth coupling and prunes greedily, compressing both gene deletion and gene addition strategies and closing a gap where only deletions could previously be compressed. Neither paper reports experimental validation and both state their limitations; the former is featured and the latter placed on the watch list.",
+  "paper_ids": [
+    "arxiv:2612.10874",
+    "arxiv:2612.10363",
+    "doi:10.1016/j.addr.2026.116008"
+  ],
+  "snapshots": [
+    {
+      "arxiv_id": "2612.10874",
+      "version": "2612.10874v1",
+      "title": "The Billiard Shake-and-Bake Algorithm for Uniform Sampling on the Boundary of Convex Polytopes",
+      "date": "2026-12-07",
+      "updated": "2026-12-07",
+      "year": 2026,
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.10874v1",
+      "source": "arXiv",
+      "kind": "preprint",
+      "authors": "Iva Janković, Apostolos Chalkis, Elias Tsigaridas, Vissarion Fisikopoulos",
+      "id": "arxiv:2612.10874",
+      "change_type": "new",
+      "category": "foundations",
+      "status": "featured",
+      "summary_zh": "作者提出 Billiard Shake-and-Bake（BSB），用于在凸多面体边界上均匀采样。原方法每步沿单条弦移动，高维时相邻样本强相关；BSB 改用一条在面之间随机次反射的台球轨迹，作者证明其关于边界均匀测度可逆、并且从任意正则起点依总变差收敛。在 16 个基因组尺度模型（24 至 635 维）上，BSB 全部在 40 秒采样时间内达到 minESS≥1000 的诊断目标，而改进后的 Shake-and-Bake 一小时内仅 9 个达到；两者都成功时 BSB 快 9.5 至 459 倍，实际计时快 1.3 至 274 倍。据此首次采样了 Recon1、Recon2 与 Recon3D 的边界，最高 4861 维。代码已开源。",
+      "why_read": "约束多面体的边界点正是至少一个反应处于上下限的通量状态，也是冗余约束识别、通量可行性与极端状态的来源。此前大规模人类重建的边界无法均匀采样，任何基于边界的结论都隐含采样偏差；BSB 把这个采样原语在 4861 维上做到可用，等于给一大类分析补上了原本缺失的统计正确性。对需要判断约束是否冗余、以及评价采样类方法本身是否收敛的工作，这是可以直接替换的基础组件。",
+      "limitation": "这是纯算法工作，没有实验验证，也未展示任何生物学发现，因此它改善的是采样正确性与可扩展性，而非模型本身与现实的吻合程度；性能比较依赖作者自设的诊断目标（minESS≥1000），达到目标不等于后验分布已被充分探索；对手方法在部分算例上超时未计为失败，比较基准对 BSB 有利；高维下反射次数上限 r*=round(0.75d) 是经验选择，缺乏理论最优性。",
+      "new_question": "当重建模型的边界可以均匀采样之后，哪些此前只能给出定性判断的通量可行性问题（例如约束冗余度、极端状态的比例）现在可以给出带统计误差的定量结论？",
+      "scores": {
+        "question": 22,
+        "decision": 14,
+        "information": 14,
+        "evaluation": 15,
+        "evidence": 12,
+        "nontriviality": 4
+      },
+      "innovation_score": 81,
+      "evidence_level": "fulltext",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.10874v1",
+        "https://arxiv.org/html/2612.10874v1"
+      ],
+      "summary_en": "The authors present Billiard Shake-and-Bake (BSB) for uniform sampling on the boundary of a convex polytope. The established method moves along a single chord per step, leaving consecutive samples strongly correlated in high dimension; BSB instead follows a billiard trajectory that reflects off facets a random number of times, and the authors prove the chain is reversible with respect to the uniform boundary measure and converges in total variation from every regular starting point. On 16 genome-scale models spanning 24 to 635 dimensions, BSB reaches the diagnostic target of minESS at least 1000 within 40 seconds of sampling time on all of them, whereas the improved Shake-and-Bake reaches it on only 9 of 16 within an hour; where both succeed BSB is 9.5 to 459 times faster in sampling-kernel time and 1.3 to 274 times faster in wall-clock time. This enables the first sampling of the boundaries of Recon1, Recon2 and Recon3D, up to 4861 dimensions. The code is open source.",
+      "why_read_en": "Boundary points of the constraint polytope are precisely the flux states where at least one reaction operates at a bound, and they underlie redundant-constraint detection, flux feasibility and extreme states. Uniform sampling of the boundary was previously infeasible for large human reconstructions, so any boundary-based conclusion carried hidden sampling bias; BSB makes this primitive usable at 4861 dimensions, effectively supplying the statistical correctness a whole class of analyses lacked. For work that needs to judge whether constraints are redundant, or whether sampling-based methods themselves converge, this is a drop-in foundational component.",
+      "limitation_en": "This is purely algorithmic work with no experimental validation and no biological finding, so it improves sampling correctness and scalability rather than the agreement between models and reality. The performance comparison relies on the authors' own diagnostic target of minESS at least 1000, and reaching that target does not prove the distribution was fully explored; timeouts of the competing method are not counted as failures, which favours BSB, and the reflection budget r* of round(0.75d) is an empirical choice without a theoretical optimality claim.",
+      "method_en": "Billiard-trajectory Markov chain for uniform sampling of polytope boundaries",
+      "verified_on": "2026-12-13",
+      "added_on": "2026-12-13",
+      "updated_on": "2026-12-13",
+      "essential": false
+    },
+    {
+      "arxiv_id": "2612.10363",
+      "version": "2612.10363v1",
+      "title": "GRGreP: Pruning Gene Modification Strategies for Growth-Coupled Production via Tseitin Transformation and Rank-Guided Greedy Search",
+      "date": "2026-12-07",
+      "updated": "2026-12-07",
+      "year": 2026,
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.10363v1",
+      "source": "arXiv",
+      "kind": "preprint",
+      "authors": "Yier Ma, Takeyuki Tamura",
+      "id": "arxiv:2612.10363",
+      "change_type": "new",
+      "category": "validation",
+      "status": "watch",
+      "summary_zh": "作者提出 GRGreP，一个两阶段的基因改造策略剪枝框架，用于生长偶联生产设计。第一阶段用 Tseitin 变换把基因—蛋白—反应关联重写为逻辑约束，以高效识别冗余干预；第二阶段按各保留基因对生长偶联的估计贡献排序（可用频次、布尔逻辑、网络度以及可逆性与度结合等策略，并用 Kemeny 排序聚合），再做有序贪心搜索，在不破坏目标 GCP 表型的前提下去掉非必要删除。实验用 iMM904、iML1515 与 e_coli_core 三个模型，策略均取自 RatGene 的结果，以规模、剪枝效率与运行时间为指标，覆盖基因添加与基因删除两类问题，并做了消融。结果显示 GRGreP 能稳定给出更紧凑的策略，同时保持相当的生长速率、产量与偶联强度。",
+      "why_read": "它补上了此前只能压缩基因敲除、无法压缩基因添加的空白，而实验上做“少改几个基因”比做“改得对”更受成本约束。用逻辑改写而非逐个构造反应级约束来识别冗余，是把组合问题交给符合同构的典型做法，对判断策略压缩是否真的等价（而非悄悄放宽了要求）有直接参考价值。",
+      "limitation": "全部策略都来自 RatGene 的已有输出，因此它衡量的是“在给定集合内能否找到更小等价子集”，而非能否找到更好的方案；三个模型中两个是 E. coli、一个是酵母，未涉及真核复杂病理或非模式菌；没有任何实验验证，压缩后的策略是否在湿实验中同样有效未知；最大瓶颈可能在于 RatGene 的初始候选集本身有偏，而剪枝无法纠正这一点。",
+      "new_question": "如果剪枝只能压缩给定候选集，那么初始候选集的生成方式应当如何设计，才能保证剪枝后的最优策略不会因上游偏差而被系统性地排除？",
+      "scores": {
+        "question": 18,
+        "decision": 14,
+        "information": 12,
+        "evaluation": 11,
+        "evidence": 12,
+        "nontriviality": 3
+      },
+      "innovation_score": 70,
+      "evidence_level": "fulltext",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.10363v1",
+        "https://arxiv.org/html/2612.10363v1"
+      ],
+      "summary_en": "The authors present GRGreP, a two-stage framework for pruning gene modification strategies in growth-coupled production design. The first stage rewrites gene-protein-reaction associations as logical constraints via Tseitin transformation to identify redundant interventions efficiently; the second ranks retained genes by their estimated contribution to growth coupling (using frequency, Boolean logic, network degree and combinations with reversibility, aggregated by Kemeny ranking) and then applies an ordered greedy search that removes dispensable deletions while preserving the target GCP phenotype. Experiments use iMM904, iML1515 and e_coli_core, with strategies taken from RatGene results and evaluated by size, pruning efficiency and runtime across both gene addition and gene deletion problems, plus ablations. GRGreP consistently produces more compact strategies while maintaining comparable growth rates, production capabilities and coupling strengths.",
+      "why_read_en": "It closes the gap where only gene deletions could be compressed and gene additions could not, and in practice reducing the number of genetic changes matters more for cost than achieving the theoretically ideal set. Identifying redundancy by logical rewriting rather than constructing reaction-level constraints one strategy at a time is a textbook approach to combinatorial subproblems, and it is directly useful for judging whether a compressed strategy is genuinely equivalent rather than quietly weakened.",
+      "limitation_en": "All strategies come from existing RatGene output, so the method measures whether a smaller equivalent subset can be found within a given set, not whether a better design can be found. Two of the three models are E. coli and one is yeast, with no complex eukaryotic pathology or non-model organism involved, and there is no experimental validation, so whether compressed strategies work in the wet lab is unknown. A further risk is that the initial RatGene candidate set may itself be biased, which pruning cannot correct.",
+      "method_en": "Tseitin-transformed GPR logic with rank-guided greedy pruning of strain designs",
+      "verified_on": "2026-12-13",
+      "added_on": "2026-12-13",
+      "updated_on": "2026-12-13",
+      "essential": false
+    },
+    {
+      "doi": "10.1016/j.addr.2026.116008",
+      "pmid": "43143175",
+      "title": "Stable isotope tracing in the central nervous system: metabolic and drug tracers, analytical strategies, and kinetic interpretation.",
+      "date": "2026-12-05",
+      "year": 2026,
+      "venue": "Advanced drug delivery reviews",
+      "authors": "Wang X, Tan G, Feng R, Ni M, Chu H, Li J, Gao F.",
+      "url": "https://doi.org/10.1016/j.addr.2026.116008",
+      "pmcid": "",
+      "source": "Europe PMC",
+      "kind": "article",
+      "id": "doi:10.1016/j.addr.2026.116008",
+      "change_type": "new",
+      "category": "perspectives",
+      "status": "watch",
+      "summary_zh": "这是一篇关于中枢神经系统稳定同位素示踪的综述，讨论代谢示踪剂与药物示踪剂的设计、分析检测与动力学解释。作者指出血脑屏障、细胞异质性与分区交换共同决定中枢的代谢与药物处置，单一浓度测量无法阐明来源、转化、分布与清除，因此示踪成为重要工具。综述比较了质谱、质谱成像、核磁共振与振动光谱在分子、位点与空间层面提供的信息，讨论如何把观测数据转化为分子周转、代谢通量、药代参数与脑内处置参数，并专门论述模型可辨识性、参数不确定性与相应计算实现。因 Elsevier 全文需要订阅，本期仅依据摘要。",
+      "why_read": "它把“模型可辨识性与参数不确定性”作为示踪解释的核心议题单独列出，而这正是虚拟代谢里最常被跳过的一步：把示踪数据变成通量或周转率时，很多参数组合给出同样拟合。该文对如何判断示踪设计与采样时序是否足以支撑所要的参数，提供了框架层面的检查清单。",
+      "limitation": "未取得全文，因此其关于可辨识性的具体判据、推荐的计算实现以及不同检测平台的可比性结论都无法核实；作为综述它本身不产生新数据，且限于中枢神经系统这一特殊分区场景，结论向其他组织迁移需要重新评估；Elsevier 订阅墙下无法确认其引文是否覆盖最新方法。",
+      "new_question": "在示踪实验开始之前，如何用模型可辨识性分析反过来指导设计，即用最少的时间点与最少的示踪剂确定目标参数？",
+      "scores": {
+        "question": 17,
+        "decision": 13,
+        "information": 11,
+        "evaluation": 9,
+        "evidence": 5,
+        "nontriviality": 2
+      },
+      "innovation_score": 57,
+      "evidence_level": "abstract",
+      "evidence_urls": [
+        "https://doi.org/10.1016/j.addr.2026.116008"
+      ],
+      "summary_en": "This review covers stable isotope tracing in the central nervous system, addressing the design of metabolic and drug tracers, analytical detection and kinetic interpretation. The authors note that the blood-brain barrier, cellular heterogeneity and intercompartmental exchange jointly determine central metabolic and drug disposition, so a single concentration measurement cannot resolve origin, transformation, distribution and clearance, which makes tracing essential. The review compares the molecular, site-specific and spatial information from mass spectrometry, mass spectrometry imaging, nuclear magnetic resonance and vibrational spectroscopy, discusses how observations translate into molecular turnover, metabolic flux, pharmacokinetic parameters and intracerebral disposition parameters, and specifically addresses model identifiability, parameter uncertainty and the corresponding computational implementations. Only the abstract was used because the Elsevier full text is subscription-only.",
+      "why_read_en": "It singles out model identifiability and parameter uncertainty as central to tracer interpretation, which is the step most often skipped in virtual metabolism: when tracer data are converted into flux or turnover, many parameter combinations give equally good fits. The review offers a framework-level checklist for deciding whether a tracer design and sampling schedule can support the parameters being estimated.",
+      "limitation_en": "Full text was not obtained, so the review's specific identifiability criteria, recommended computational implementations and conclusions about comparability across detection platforms cannot be verified. As a review it generates no new data, and it is confined to the special compartmental setting of the central nervous system, so transfer to other tissues needs reassessment. Behind the Elsevier paywall it is also impossible to confirm whether its citations cover the newest methods.",
+      "method_en": "Review of stable isotope tracing design, detection and kinetic interpretation in the CNS",
+      "verified_on": "2026-12-13",
+      "added_on": "2026-12-13",
+      "updated_on": "2026-12-13",
+      "essential": false
+    }
+  ],
+  "sources": [
+    {
+      "source": "Europe PMC · 1",
+      "ok": true,
+      "returned": 4,
+      "total_hits": 4,
+      "truncated": false
+    },
+    {
+      "source": "Europe PMC · 2",
+      "ok": true,
+      "returned": 30,
+      "total_hits": 35,
+      "truncated": true
+    },
+    {
+      "source": "Europe PMC · 3",
+      "ok": true,
+      "returned": 30,
+      "total_hits": 35,
+      "truncated": true
+    },
+    {
+      "source": "arXiv",
+      "ok": true,
+      "returned": 2,
+      "total_hits": 2,
+      "truncated": false
+    }
+  ],
+  "candidate_count": 48,
+  "decision_hash": "0947f494b0f7e7360f5e45c755eeafaa2beb7086f61fb3a17a484d1f2c03df7b",
+  "amendments": []
+}
